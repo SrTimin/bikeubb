@@ -1,69 +1,31 @@
 package com.example.ubbbicicletas
 
+import android.graphics.Color
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.navigation.NavController
-import androidx.navigation.findNavController
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.onNavDestinationSelected
-import androidx.navigation.ui.setupActionBarWithNavController
-import com.example.ubbbicicletas.databinding.ActivityMainBinding
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.firebase.database.FirebaseDatabase
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ubbbicicletas.ui.BikeUbbApp
+import com.example.ubbbicicletas.ui.viewmodel.BikeUbbViewModel
 
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var binding: ActivityMainBinding
-    private lateinit var navController: NavController
-
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        FirebaseDatabase.getInstance().setPersistenceEnabled(true)
-
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        // Configurar la Toolbar como ActionBar
-        setSupportActionBar(binding.toolbar)
-
-        val navView: BottomNavigationView = binding.navView
-
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
-        navController = findNavController(R.id.nav_host_fragment_activity_main)
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
-        val appBarConfiguration = AppBarConfiguration(setOf(
-            R.id.navigation_home, R.id.navigation_notifications))
-        setupActionBarWithNavController(navController, appBarConfiguration)
+        val app = application as BikeUbbApplication
+        val factory = BikeUbbViewModel.factory(app.repository)
 
-        // Configura el listener personalizado para la navegación
-        navView.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.navigation_dashboard -> {
-                    // Inicia la actividad de escaneo QR
-                    navController.navigate(R.id.action_global_qr_scanner)
-                    true
-                }
-                else -> {
-                    // Usa la navegación predeterminada para otros ítems
-                    item.onNavDestinationSelected(navController)
-                }
-            }
+        setContent {
+            val viewModel: BikeUbbViewModel = viewModel(factory = factory)
+            BikeUbbApp(viewModel = viewModel)
         }
-
-        // Configura la selección visual del ítem de navegación
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            when (destination.id) {
-                R.id.navigation_home, R.id.navigation_notifications -> {
-                    navView.menu.findItem(destination.id)?.isChecked = true
-                }
-            }
-        }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 }

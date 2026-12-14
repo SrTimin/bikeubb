@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Tema base rediseñado para BikeUBB con azul prusiano como color predominante -->
-    <style name="Theme.UBBBICICLETAS" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.UBBBICICLETAS" parent="Theme.MaterialComponents.Light.NoActionBar">
         <!-- Colores principales -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_dark</item>
@@ -16,6 +16,7 @@
         <item name="colorAccent">@color/accent</item>
 
         <!-- Colores de superficie -->
+        <item name="android:windowBackground">@color/primary</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/on_surface</item>
